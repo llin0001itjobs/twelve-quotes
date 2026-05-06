@@ -2,7 +2,7 @@ package org.llin.twelvequotes.test.controller;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.llin.demo.twelvequotes.config.TwelveQuotesConfig;
+import org.llin.demo.twelvequotes.config.PropertyConfig;
 import org.llin.demo.twelvequotes.controller.HomeController;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import jakarta.servlet.http.HttpSession;
 
 @SpringBootTest
-@ContextConfiguration(classes = TwelveQuotesConfig.class)
+@ContextConfiguration(classes = PropertyConfig.class)
 public class HomeControllerTest {
     private MockMvc mockMvc;
 

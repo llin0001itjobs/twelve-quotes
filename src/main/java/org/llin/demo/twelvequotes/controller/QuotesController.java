@@ -4,13 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.llin.demo.twelvequotes.Constants;
-import org.llin.demo.twelvequotes.config.TwelveQuotesConfig;
+import org.llin.demo.twelvequotes.config.PropertyConfig;
 import org.llin.demo.twelvequotes.controller.util.SearchRequest;
 import org.llin.demo.twelvequotes.model.AllQuotes;
 import org.llin.demo.twelvequotes.model.ChunkedList;
 import org.llin.demo.twelvequotes.model.ChunkedSubList;
 import org.llin.demo.twelvequotes.model.QuoteDetailRequest;
 import org.llin.demo.twelvequotes.model.SingleQuote;
+import org.llin.demo.twelvequotes.service.QuoteService;
 import org.llin.demo.twelvequotes.util.ChunkerUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -27,27 +28,35 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("/quotes")
 public class QuotesController<T extends SingleQuote> extends Constants {
 	
-	public QuotesController() {
-		super();
-	}
+    private final QuoteService quoteService;  
+
+    @Autowired
+    public QuotesController(QuoteService quoteService) {
+        this.quoteService = quoteService;
+    }
 	
 	@Autowired
-	private TwelveQuotesConfig quotesConfig;
+	private PropertyConfig quotesConfig;
 
 	@SuppressWarnings("unchecked")
 	@GetMapping("/list")
 	public ModelAndView getAllQuotes(HttpSession session) {
 
-		ModelAndView modelAndView = new ModelAndView("quotes");
+	    ModelAndView modelAndView = new ModelAndView("quotes");
 
-		AllQuotes<T> all_quotes = (AllQuotes<T>) session.getAttribute(ALL_QUOTES);
+	    AllQuotes<SingleQuote> all_quotes = (AllQuotes<SingleQuote>) session.getAttribute(ALL_QUOTES);
 
-		ChunkerUtil.chunkList(all_quotes, quotesConfig.getQuotesPerPage(), quotesConfig.getTabsPerLine());
+	    if (all_quotes == null) {
+	        all_quotes = quoteService.getAllQuotes();           // fresh from DB cache
+	        session.setAttribute(ALL_QUOTES, all_quotes);
+	    }
 
-		modelAndView.addObject(ALL_QUOTES, all_quotes);
-		modelAndView.addObject(SEARCH_REQUEST, new SearchRequest());
+	    ChunkerUtil.chunkList(all_quotes, quotesConfig.getQuotesPerPage(), quotesConfig.getTabsPerLine());
 
-		return modelAndView;
+	    modelAndView.addObject(ALL_QUOTES, all_quotes);
+	    modelAndView.addObject(SEARCH_REQUEST, new SearchRequest());
+
+	    return modelAndView;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -72,35 +81,45 @@ public class QuotesController<T extends SingleQuote> extends Constants {
 	@PostMapping("/filter")
 	public ModelAndView filterQuotes(@ModelAttribute(SEARCH_REQUEST) SearchRequest sReq, HttpSession session) {
 
-		ModelAndView modelAndView = new ModelAndView("quotes");
+	    ModelAndView modelAndView = new ModelAndView("quotes");
 
-		AllQuotes<T> all_quotes = (AllQuotes<T>) session.getAttribute(ALL_QUOTES);
+	    AllQuotes<SingleQuote> all_quotes = (AllQuotes<SingleQuote>) session.getAttribute(ALL_QUOTES);
 
-		ChunkedList<T> chunkedList = all_quotes.getChunkedList();
-		List<SingleQuote> list = new ArrayList<>();
+	    if (all_quotes == null) {
+	        all_quotes = quoteService.getAllQuotes();
+	        session.setAttribute(ALL_QUOTES, all_quotes);
+	    }
 
-		for (ChunkedSubList<T> l : chunkedList.getList()) {
-			for (SingleQuote s : l.getList()) {
-				if (!sReq.getName().isBlank()) {
-					if (s.getName().toUpperCase().contains(sReq.getName().trim().toUpperCase())) {
-						list.add(s);
-					}
-				}
-				if (!sReq.getSymbol().isBlank()) {
-					if (s.getSymbol().toUpperCase().startsWith(sReq.getSymbol().trim().toUpperCase())) {
-						list.add(s);
-					}
-				}
-			}
-		}
+	    // Optional: let service do the country/type filter again (more robust)
+	    all_quotes = quoteService.getFilteredQuotes(
+	        all_quotes.getSelectedCountry(),
+	        all_quotes.getSelectedType()
+	    );
 
-		if (!list.isEmpty()) {
-			all_quotes.setList(list);
-			ChunkerUtil.chunkList(all_quotes, quotesConfig.getQuotesPerPage(), quotesConfig.getTabsPerLine());
-		}
-		modelAndView.addObject(ALL_QUOTES, all_quotes);
+	    // your existing search logic stays exactly the same
+	    ChunkedList<SingleQuote> chunkedList = all_quotes.getChunkedList();
+	    List<SingleQuote> list = new ArrayList<>();
 
-		return modelAndView;
+	    for (ChunkedSubList<SingleQuote> l : chunkedList.getList()) {
+	        for (SingleQuote s : l.getList()) {
+	            if (!sReq.getName().isBlank() && 
+	                s.getName().toUpperCase().contains(sReq.getName().trim().toUpperCase())) {
+	                list.add(s);
+	            }
+	            if (!sReq.getSymbol().isBlank() && 
+	                s.getSymbol().toUpperCase().startsWith(sReq.getSymbol().trim().toUpperCase())) {
+	                list.add(s);
+	            }
+	        }
+	    }
+
+	    if (!list.isEmpty()) {
+	        all_quotes.setList(list);
+	        ChunkerUtil.chunkList(all_quotes, quotesConfig.getQuotesPerPage(), quotesConfig.getTabsPerLine());
+	    }
+	    modelAndView.addObject(ALL_QUOTES, all_quotes);
+
+	    return modelAndView;
 	}
 
 }

@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.llin.demo.twelvequotes.Constants;
-import org.llin.demo.twelvequotes.config.TwelveQuotesConfig;
+import org.llin.demo.twelvequotes.config.PropertyConfig;
 import org.llin.demo.twelvequotes.controller.StockTypeController;
 import org.llin.demo.twelvequotes.model.AllQuotes;
 import org.llin.demo.twelvequotes.model.SingleQuote;
@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import jakarta.servlet.http.HttpSession;
 
 @SpringBootTest
-@ContextConfiguration(classes = TwelveQuotesConfig.class)
+@ContextConfiguration(classes = PropertyConfig.class)
 public class StockTypeControllerTest {
     private MockMvc mockMvc;
     private MockHttpSession mockSess;

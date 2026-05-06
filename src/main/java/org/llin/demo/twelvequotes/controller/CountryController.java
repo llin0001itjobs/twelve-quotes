@@ -3,7 +3,7 @@ package org.llin.demo.twelvequotes.controller;
 import org.llin.demo.twelvequotes.Constants;
 import org.llin.demo.twelvequotes.model.AllQuotes;
 import org.llin.demo.twelvequotes.model.SingleQuote;
-import org.llin.demo.twelvequotes.util.QuotesRetriever;
+import org.llin.demo.twelvequotes.service.QuoteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,21 +16,24 @@ import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("/country")
-public class CountryController<T extends SingleQuote> extends Constants {
+public class CountryController extends Constants {
 	
-	@Autowired
-	private QuotesRetriever<T> quotesRetriever;
+	private final QuoteService quoteService;
 	
+    @Autowired
+    public CountryController(QuoteService quoteService) { 
+        this.quoteService = quoteService;
+    }
+
 	@GetMapping("/list")
 	public ModelAndView getAllQuotes(HttpSession session) {
 		ModelAndView modelAndView = new ModelAndView("country");
-		AllQuotes<T> all_quotes = quotesRetriever.retrieve();
+		AllQuotes<SingleQuote> all_quotes = quoteService.getAllQuotes();
 		session.setAttribute(ALL_QUOTES, all_quotes);
 		modelAndView.addObject(ALL_QUOTES, all_quotes);
 		return modelAndView;
 	}
-
-	@SuppressWarnings("unchecked")
+	
 	@PostMapping("/submit")
 	public String handleFormSubmission(@RequestParam("selectedCountry") String selectedCountry,
 												@RequestParam("submit") String submit,
@@ -45,7 +48,8 @@ public class CountryController<T extends SingleQuote> extends Constants {
 			redirect = "redirect:/quotes/list";
 		}
 		
-		AllQuotes<T> all_quotes = (AllQuotes<T>) session.getAttribute(ALL_QUOTES);
+		@SuppressWarnings("unchecked")
+		AllQuotes<SingleQuote> all_quotes =(AllQuotes<SingleQuote>) session.getAttribute(ALL_QUOTES);
 
 		all_quotes.setSelectedCountry(selectedCountry);
 		all_quotes.setSelectedType("");
@@ -57,7 +61,5 @@ public class CountryController<T extends SingleQuote> extends Constants {
 
 		return redirect; // Redirect to a success page
 	}
-	
-	
 
 }

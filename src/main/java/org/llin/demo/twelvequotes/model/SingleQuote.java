@@ -1,67 +1,84 @@
 package org.llin.demo.twelvequotes.model;
 
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
-//based on https://api.twelvedata.com/stocks
-
-/**
- * {
-  "symbol": "000001",
-  "name": "Ping An Bank Co., Ltd.",
-  "currency": "CNY",
-  "exchange": "SZSE",
-  "mic_code": "XSHE",
-  "country": "China",
-  "type": "Common Stock",
-  "figi_code": "BBG000BZDQD3",
-  "cfi_code": "ESVTFR",
-  "isin": "request_access_via_add_ons",
-  "cusip": "request_access_via_add_ons"
-}
- */
 @Entity
-@Table(name = "all_quotes")
+@Table(name = "quotes", uniqueConstraints = {
+		@UniqueConstraint(name = "idx_symbol_mic", columnNames = { "symbol", "micCode" }) }, 
+			indexes = {
+				@Index(name = "idx_country", columnList = "country"), 
+				@Index(name = "idx_type", columnList = "type"),
+				@Index(name = "idx_country_type", columnList = "country, type") })
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
 public class SingleQuote {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private int id; 
+	private Long id; // changed to Long (safer for large lists)
+
 	private String symbol;
 	private String name;
 	private String currency;
 	private String exchange;
-	private String mic_code;
+	
+	@Column(name = "mic_code") 
+	private String micCode;
 	private String country;
 	private String type;
-	private String figi_code;
-	private String cfi_code;
+	
+	@Column(name = "figi_code") 
+	private String figiCode;
+	
+    @Column(name = "cfi_code") 
+	private String cfiCode;
 	private String isin;
 	private String cusip;
-	
-	/* Related to pagination */
 
-	@Transient
+	@Column(updatable = false)
+	private LocalDateTime createdAt;
+
+	private LocalDateTime updatedAt;
+
+	// UI pagination fields (kept for backward compatibility)
 	private String firstSymbol;
-
-	@Transient
 	private String lastSymbol;
-
-	@Transient
 	private int groupIndex;
-
-	@Transient
 	private int quoteIndex;
 
-	public int getId() {
+	@PrePersist
+	void onCreate() {
+		createdAt = LocalDateTime.now();
+		updatedAt = createdAt;
+	}
+
+	@PreUpdate
+	void onUpdate() {
+		updatedAt = LocalDateTime.now();
+	}
+
+	public Long getId() {
 		return id;
 	}
 
-	public void setId(int id) {
+	public void setId(Long id) {
 		this.id = id;
 	}
 
@@ -97,12 +114,12 @@ public class SingleQuote {
 		this.exchange = exchange;
 	}
 
-	public String getMic_code() {
-		return mic_code;
+	public String getMicCode() {
+		return micCode;
 	}
 
-	public void setMic_code(String mic_code) {
-		this.mic_code = mic_code;
+	public void setMicCode(String micCode) {
+		this.micCode = micCode;
 	}
 
 	public String getCountry() {
@@ -120,21 +137,21 @@ public class SingleQuote {
 	public void setType(String type) {
 		this.type = type;
 	}
-	
-	public String getFigi_code() {
-		return figi_code;
+
+	public String getFigiCode() {
+		return figiCode;
 	}
 
-	public void setFigi_code(String figi_code) {
-		this.figi_code = figi_code;
+	public void setFigiCode(String figiCode) {
+		this.figiCode = figiCode;
 	}
 
-	public String getCfi_code() {
-		return cfi_code;
+	public String getCfiCode() {
+		return cfiCode;
 	}
 
-	public void setCfi_code(String cfi_code) {
-		this.cfi_code = cfi_code;
+	public void setCfiCode(String cfiCode) {
+		this.cfiCode = cfiCode;
 	}
 
 	public String getIsin() {
@@ -153,6 +170,22 @@ public class SingleQuote {
 		this.cusip = cusip;
 	}
 
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	public LocalDateTime getUpdatedAt() {
+		return updatedAt;
+	}
+
+	public void setUpdatedAt(LocalDateTime updatedAt) {
+		this.updatedAt = updatedAt;
+	}
+
 	public String getFirstSymbol() {
 		return firstSymbol;
 	}
@@ -167,10 +200,6 @@ public class SingleQuote {
 
 	public void setLastSymbol(String lastSymbol) {
 		this.lastSymbol = lastSymbol;
-	}
-
-	public String getTab() {
-		return firstSymbol + "-" + lastSymbol;
 	}
 
 	public int getGroupIndex() {
@@ -192,10 +221,10 @@ public class SingleQuote {
 	@Override
 	public String toString() {
 		return "SingleQuote [id=" + id + ", symbol=" + symbol + ", name=" + name + ", currency=" + currency
-				+ ", exchange=" + exchange + ", mic_code=" + mic_code + ", country=" + country + ", type=" + type
-				+ ", figi_code=" + figi_code + ", cfi_code=" + cfi_code + ", isin=" + isin + ", cusip=" + cusip
-				+ ", firstSymbol=" + firstSymbol + ", lastSymbol=" + lastSymbol + ", groupIndex=" + groupIndex
-				+ ", quoteIndex=" + quoteIndex + "]";
+				+ ", exchange=" + exchange + ", micCode=" + micCode + ", country=" + country + ", type=" + type
+				+ ", figiCode=" + figiCode + ", cfiCode=" + cfiCode + ", isin=" + isin + ", cusip=" + cusip
+				+ ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + ", firstSymbol=" + firstSymbol
+				+ ", lastSymbol=" + lastSymbol + ", groupIndex=" + groupIndex + ", quoteIndex=" + quoteIndex + "]";
 	}
 
 }

@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-import org.llin.demo.twelvequotes.config.TwelveQuotesConfig;
+import org.llin.demo.twelvequotes.config.PropertyConfig;
 import org.llin.demo.twelvequotes.model.AllQuotes;
 import org.llin.demo.twelvequotes.model.QuoteDetailResponse;
 import org.llin.demo.twelvequotes.model.SingleQuote;
@@ -22,7 +22,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import com.opencsv.exceptions.CsvValidationException;
 
 @SpringBootTest
-@ContextConfiguration(classes = TwelveQuotesConfig.class)
+@ContextConfiguration(classes = PropertyConfig.class)
 public class UtilTests {
 	
 	@Value("${api.twelve-quotes.url}")

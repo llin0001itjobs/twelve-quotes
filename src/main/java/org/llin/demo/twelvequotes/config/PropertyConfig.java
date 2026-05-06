@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @ConfigurationProperties(prefix = "api.twelve-quotes")
-public class TwelveQuotesConfig {
+public class PropertyConfig {
 
 	private String url;
 	private String country;

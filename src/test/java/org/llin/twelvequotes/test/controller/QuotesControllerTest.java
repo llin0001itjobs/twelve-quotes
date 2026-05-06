@@ -13,7 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.llin.demo.twelvequotes.Constants;
-import org.llin.demo.twelvequotes.config.TwelveQuotesConfig;
+import org.llin.demo.twelvequotes.config.PropertyConfig;
 import org.llin.demo.twelvequotes.controller.QuotesController;
 import org.llin.demo.twelvequotes.model.AllQuotes;
 import org.llin.demo.twelvequotes.model.SingleQuote;
@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import jakarta.servlet.http.HttpSession;
 
 @SpringBootTest
-@ContextConfiguration(classes = TwelveQuotesConfig.class)
+@ContextConfiguration(classes = PropertyConfig.class)
 public class QuotesControllerTest {
     private MockMvc mockMvc;
     private MockHttpSession mockSess;
@@ -45,7 +45,7 @@ public class QuotesControllerTest {
     private JsonUtilSingleQuote<SingleQuote> jsonUtilSingleQuote;
 
     @Mock
-    private TwelveQuotesConfig quotesConfig; // Add mock for TwelveQuotesConfig
+    private PropertyConfig quotesConfig; // Add mock for TwelveQuotesConfig
     
     @InjectMocks
     private QuotesController<SingleQuote> quotesController;
