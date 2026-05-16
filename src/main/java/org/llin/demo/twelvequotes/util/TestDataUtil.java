@@ -13,7 +13,7 @@ public class TestDataUtil {
         quote1.setName("Apple Inc.");
         quote1.setCurrency("USD");
         quote1.setExchange("NASDAQ");
-        quote1.setMicCode("XNAS");
+        quote1.setMic_code("XNAS");
         quote1.setCountry("United States");
         quote1.setType("Common Stock");
 
@@ -22,7 +22,7 @@ public class TestDataUtil {
         quote2.setName("Alphabet Inc.");
         quote2.setCurrency("USD");
         quote2.setExchange("NASDAQ");
-        quote2.setMicCode("XNAS");
+        quote2.setMic_code("XNAS");
         quote2.setCountry("United States");
         quote2.setType("Common Stock");
 

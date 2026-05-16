@@ -64,7 +64,7 @@
 			<div>
 				<br />
 			</div>
-			<h3>Stock Quote Detail for <span class="text-primary" th:text="${ALL_QUOTES.selectedSymbol}"></h3>
+			<h3>Stock Quote Detail for <span class="text-primary" th:text="${ALL_QUOTES.selectedSymbol}"></span></h3>
 			<form class="d-flex" th:action="@{/quoteDetail/display}" th:object="${QUOTE_REQUEST}" method="post">
 				<table class="table" id="dataTable">
 					<tbody>
